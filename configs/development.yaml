@@ -1,0 +1,11 @@
+# Development configuration. Real camera/model parameters will be added in the vision phase.
+app:
+  environment: development
+  timezone: UTC
+privacy:
+  retain_raw_video: false
+  temporary_tracking_ids: true
+vision:
+  device: auto
+  detection_enabled: false
+  expression_analysis_enabled: false

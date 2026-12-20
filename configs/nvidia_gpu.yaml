@@ -1,0 +1,7 @@
+# NVIDIA candidate configuration; acceleration is not yet installed or validated.
+app:
+  environment: development
+vision:
+  device: cuda
+  detection_enabled: false
+  expression_analysis_enabled: false

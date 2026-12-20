@@ -1,0 +1,13 @@
+{
+  "source": "webcam",
+  "opencv_version": "4.11.0",
+  "capture_opened": false,
+  "frames_processed": 0,
+  "frames_with_person": 0,
+  "detections": 0,
+  "max_people_in_frame": 0,
+  "elapsed_seconds": 0.0,
+  "fps": 0.0,
+  "status": "capture_failed",
+  "limitation": "HOG person detection is a smoke test, not classroom accuracy validation."
+}

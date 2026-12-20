@@ -1,0 +1,17 @@
+# Smart Classroom Development Environment
+# Python 3.10 is selected as the initial target; dependency pins will be finalized in Phase 1.
+
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+pydantic-settings==2.8.1
+sqlalchemy==2.0.39
+alembic==1.15.1
+psycopg[binary]==3.2.6
+python-jose[cryptography]==3.4.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.20
+opencv-python==4.11.0.86
+numpy==1.26.4
+mediapipe==0.10.21
+pytest==8.3.5
+httpx==0.28.1

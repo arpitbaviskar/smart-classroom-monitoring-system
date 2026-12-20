@@ -1,0 +1,4 @@
+# Hardware-specific settings remain disabled pending compatibility benchmarks.
+vision:
+  device: auto
+  detection_enabled: false

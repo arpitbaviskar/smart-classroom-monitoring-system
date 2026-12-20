@@ -1,0 +1,7 @@
+# CPU-only development configuration
+app:
+  environment: development
+vision:
+  device: cpu
+  detection_enabled: false
+  expression_analysis_enabled: false
