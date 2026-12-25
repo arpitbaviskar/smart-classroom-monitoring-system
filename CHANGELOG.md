@@ -1,5 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Added initial architecture, research notes, decisions, roadmap, and Phase 0 status.
-- Added Phase 1 Windows environment scaffolding. Dependency installation and application launch have not yet been verified.
+- Added a camera-relative head-pose endpoint using MediaPipe face landmarks and OpenCV solvePnP.
+- Added transient browser snapshot analysis and adjustable yaw/hold thresholds to the dashboard.
+- Frames and pose readings are not persisted. The indicator is not a measure of studying or distraction.
+- Added route, no-face, malformed-frame, syntax, and dependency checks.

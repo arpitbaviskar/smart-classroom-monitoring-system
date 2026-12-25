@@ -1,46 +1,31 @@
 # Project status
 
-## Phase 0 — Research and technical planning
+## Environment
 
-**Status:** Complete for local planning and host inventory. Dataset/model research has initial findings; detailed asset permission validation remains pending.
+- Windows PowerShell workspace with Python 3.10.11 virtual environment at `.venv`.
+- Installed pinned requirements; `pip check` is clean.
 
-### Findings
-- Windows 10, PowerShell 7.7.
-- Python 3.10.11 on PATH; Python 3.13 installed.
-- 12 logical CPUs.
-- NVIDIA RTX 4050, 6 GB VRAM; driver 617.14.
-- CIM host memory query was denied. Camera enumeration returned no accessible results.
-- Earlier GitHub clone attempt failed DNS resolution; model and dataset findings were subsequently researched via web search.
-- Research found ByteTrack source marked MIT, Ultralytics YOLO marked AGPL-3.0 with a separate commercial license path, SCB repository content marked all rights reserved absent authorization, and DAiSEE/Open Images candidates needing per-use review. See `documentation/RESEARCH.md`.
+## Runnable features
 
-### Files created
-- `PROJECT_OVERVIEW.md`
-- `ARCHITECTURE.md`
-- `TECHNICAL_DECISIONS.md`
-- `DEVELOPMENT_ROADMAP.md`
+- FastAPI serves a vanilla HTML/CSS/JavaScript dashboard.
+- Health endpoint: `/api/system/health`.
+- Browser camera preview and local-only snapshot submission to `/api/vision/head-pose`.
+- Camera-relative yaw, pitch, and roll estimated from MediaPipe face landmarks plus OpenCV solvePnP.
+- Dashboard shows forward orientation or a sustained head turn, with adjustable yaw and hold duration.
+- No frames or pose readings are persisted.
 
-### Tests
-Initial app syntax check passed. No model validation is claimed.
+## Verification performed
 
-### Next
-Proceed with the computer vision foundation after confirming environment and API scaffold.
+`validation/scripts/check_app.py` passed dashboard, CSS, JavaScript, health, no-face, and malformed-frame checks. Python compilation and `pip check` passed. A live positive-pose result from the user's webcam has not yet been verified against the new endpoint; browser use is needed after restarting the app.
 
-## Phase 1 — Development environment
+## Limitations
 
-**Status:** Environment installed and core imports verified.
+- This is a single-face prototype. No person detection/tracking or multi-student support.
+- Head orientation is camera-relative. Classroom board direction requires calibration.
+- Forward orientation is not evidence of studying; a head turn is not evidence of distraction.
+- No gaze, eye-stillness, daydreaming, emotion, sleep, database, or engagement scoring feature.
+- No accuracy or commercial-readiness claim.
 
-Created pinned dependency list, PowerShell setup/start/stop scripts, environment template, configs, ignore rules, FastAPI health entry point, and a syntax check. `.venv` uses Python 3.10.11. `pip check` reports no broken requirements; imports of FastAPI, OpenCV, NumPy, MediaPipe, and SQLAlchemy passed. Dependency installation succeeded after network access became available to the user’s host. API behavior check is now in progress.
+## Next check
 
-**Known limitations:** CUDA inference has not been configured or validated. No camera/model pipeline is implemented yet.
-
-## Current runnable slice
-
-FastAPI now serves a vanilla HTML/CSS/JS dashboard at `/`. The UI checks `/api/system/health` and offers an in-browser webcam preview that does not send video to the backend. `/api/system/metrics` explicitly reports `not_configured`; it does not show simulated classroom counts.
-
-Checks run with `validation/scripts/check_app.py`: dashboard, CSS, JS, health, and metrics routes all returned 200 with expected content types. API capability assertions passed. Python compile and `pip check` passed. Uvicorn reported successful startup. The CUA browser could not reach loopback from its isolated runtime, so visual browser rendering and in-page webcam permissions were not verified here. The previously reported user webcam run showed camera capture and 292 face-positive frames out of 300 using the local smoke tool.
-
-## Camera and sample-video smoke test
-
-**Status:** Runner added; user-confirmed webcam capture worked in their local run; sample video not downloaded or processed.
-
-The user's local run opened the webcam and processed 300 frames, with face detection in 292 frames; OpenCV HOG full-body detections remained 0. This only confirms capture and face visibility in a close webcam view, not student detection or engagement accuracy. A Pexels classroom clip candidate and license link are documented in `validation/videos/README.md`; the clip is not present locally. The smoke runner saves aggregate JSON metrics only.
+Restart Uvicorn on an available local port, open the dashboard, allow webcam access, and test facing forward, turning left/right, and returning forward. Record observed angle stability and false changes before tuning thresholds.
