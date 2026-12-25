@@ -10,3 +10,5 @@ validation/datasets/*
 *.onnx
 *.pt
 *.task
+validation/reports/*
+!validation/reports/webcam_smoke.json

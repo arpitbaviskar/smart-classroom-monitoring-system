@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Classroom Monitor</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Classroom Monitor home"><span class="brand-mark">C</span><span>Classroom<span class="brand-light">Monitor</span></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav aria-label="Main navigation"><a class="nav-item active" href="#overview"><span>◫</span> Overview</a><a class="nav-item" href="#camera"><span>▣</span> Camera check</a></nav>
+      <div class="sidebar-bottom"><span class="status-dot" id="sidebarDot"></span><span id="sidebarStatus">Checking API…</span></div>
+    </aside>
+    <main class="main" id="overview">
+      <header class="topbar"><div><p class="eyebrow">DEVELOPMENT WORKSPACE</p><h1>Classroom overview</h1><p class="subheading">Backend health and local camera preview</p></div><div class="api-pill" id="apiPill"><span class="status-dot"></span><span>Checking backend</span></div></header>
+      <section class="notice"><span class="notice-icon">i</span><p><strong>Early development build.</strong> Camera preview stays in this browser. Person tracking, engagement analysis, storage, and live dashboard analytics are not implemented yet.</p></section>
+      <section class="cards" aria-label="System status">
+        <article class="card"><div class="card-head"><span>API service</span><span class="card-icon blue">⌘</span></div><div class="card-value" id="apiStatus">Connecting</div><div class="card-foot" id="apiDetail">Waiting for backend response</div></article>
+        <article class="card"><div class="card-head"><span>Vision pipeline</span><span class="card-icon purple">◎</span></div><div class="card-value">Not connected</div><div class="card-foot">No detection or tracking pipeline</div></article>
+        <article class="card"><div class="card-head"><span>Data storage</span><span class="card-icon orange">▤</span></div><div class="card-value">Not configured</div><div class="card-foot">No classroom data is being saved</div></article>
+      </section>
+      <section class="camera-panel" id="camera">
+        <div class="panel-header"><div><p class="eyebrow">LOCAL DEVICE</p><h2>Webcam preview</h2><p class="subheading">Preview runs locally and is not sent to the backend.</p></div><span class="preview-state" id="previewState">Camera stopped</span></div>
+        <div class="preview-wrap"><video id="cameraVideo" autoplay muted playsinline aria-label="Local webcam preview"></video><div class="preview-empty" id="previewEmpty"><div class="camera-glyph">▣</div><strong>Camera preview is off</strong><span>Start preview to check camera access.</span></div></div>
+        <div class="panel-actions"><button class="button primary" id="startCamera">Start camera preview</button><button class="button secondary" id="stopCamera" disabled>Stop preview</button><span class="privacy-note">Video stays in this browser tab.</span></div>
+        <p class="error-message" id="cameraError" role="status"></p>
+      </section>
+      <footer>Smart Classroom Monitoring System <span>·</span> Development build 0.1.0</footer>
+    </main>
+  </div>
+</body>
+</html>

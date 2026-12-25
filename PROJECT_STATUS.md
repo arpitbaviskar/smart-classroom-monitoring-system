@@ -33,8 +33,14 @@ Created pinned dependency list, PowerShell setup/start/stop scripts, environment
 
 **Known limitations:** CUDA inference has not been configured or validated. No camera/model pipeline is implemented yet.
 
+## Current runnable slice
+
+FastAPI now serves a vanilla HTML/CSS/JS dashboard at `/`. The UI checks `/api/system/health` and offers an in-browser webcam preview that does not send video to the backend. `/api/system/metrics` explicitly reports `not_configured`; it does not show simulated classroom counts.
+
+Checks run with `validation/scripts/check_app.py`: dashboard, CSS, JS, health, and metrics routes all returned 200 with expected content types. API capability assertions passed. Python compile and `pip check` passed. Uvicorn reported successful startup. The CUA browser could not reach loopback from its isolated runtime, so visual browser rendering and in-page webcam permissions were not verified here. The previously reported user webcam run showed camera capture and 292 face-positive frames out of 300 using the local smoke tool.
+
 ## Camera and sample-video smoke test
 
-**Status:** Runner added; webcam capture failed in this workspace; sample video not downloaded or processed.
+**Status:** Runner added; user-confirmed webcam capture worked in their local run; sample video not downloaded or processed.
 
-OpenCV 4.11.0 tried DirectShow, Media Foundation, and automatic capture at index 0; none could open a camera. The smoke runner recorded `capture_failed`, 0 frames, 0 detections. A Pexels classroom clip candidate and license link are documented in `validation/videos/README.md`; the clip is not present locally. Added an OpenCV HOG smoke runner that saves only aggregate JSON metrics and no video frames. No student/person detection validation result is claimed.
+The user's local run opened the webcam and processed 300 frames, with face detection in 292 frames; OpenCV HOG full-body detections remained 0. This only confirms capture and face visibility in a close webcam view, not student detection or engagement accuracy. A Pexels classroom clip candidate and license link are documented in `validation/videos/README.md`; the clip is not present locally. The smoke runner saves aggregate JSON metrics only.
