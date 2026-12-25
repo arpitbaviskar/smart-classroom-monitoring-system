@@ -18,22 +18,25 @@
     </aside>
     <main class="main" id="overview">
       <header class="topbar"><div><p class="eyebrow">DEVELOPMENT WORKSPACE</p><h1>Classroom overview</h1><p class="subheading">Backend health and camera-relative head orientation</p></div><div class="api-pill" id="apiPill"><span class="status-dot"></span><span>Checking backend</span></div></header>
-      <section class="notice"><span class="notice-icon">i</span><p><strong>Orientation is only a visible behavior cue.</strong> Facing forward does not prove a student is studying, and turning away does not prove distraction. This early test uses one webcam face and is not a validated classroom classifier.</p></section>
+      <section class="notice"><span class="notice-icon">i</span><p><strong>Orientation is only a visible behavior cue.</strong> Boxes show detected faces and their initial head regions. Leaving a region is a possible distraction cue, not proof of distraction. Regions are temporary and tracked only in this browser tab.</p></section>
       <section class="cards" aria-label="System status">
         <article class="card"><div class="card-head"><span>API service</span><span class="card-icon blue">⌘</span></div><div class="card-value" id="apiStatus">Connecting</div><div class="card-foot" id="apiDetail">Waiting for backend response</div></article>
-        <article class="card"><div class="card-head"><span>Vision signal</span><span class="card-icon purple">◎</span></div><div class="card-value" id="visionStatus">Waiting for camera</div><div class="card-foot">MediaPipe face landmarks · camera-relative pose</div></article>
+        <article class="card"><div class="card-head"><span>Vision signal</span><span class="card-icon purple">◎</span></div><div class="card-value" id="visionStatus">Waiting for camera</div><div class="card-foot">MediaPipe face landmarks · multiple faces per frame</div></article>
         <article class="card"><div class="card-head"><span>Data storage</span><span class="card-icon orange">▤</span></div><div class="card-value">Off</div><div class="card-foot">Frames and pose readings are not saved</div></article>
       </section>
       <section class="camera-panel" id="camera">
         <div class="panel-header"><div><p class="eyebrow">LOCAL DEVICE</p><h2>Head orientation check</h2><p class="subheading">Snapshots are sent only to this local FastAPI service for immediate analysis.</p></div><span class="preview-state" id="previewState">Camera stopped</span></div>
-        <div class="preview-wrap"><video id="cameraVideo" autoplay muted playsinline aria-label="Local webcam preview"></video><div class="preview-empty" id="previewEmpty"><div class="camera-glyph">▣</div><strong>Camera preview is off</strong><span>Start preview to check camera and face orientation.</span></div></div>
+        <div class="preview-wrap"><video id="cameraVideo" autoplay muted playsinline aria-label="Local webcam preview"></video><canvas id="headOverlay" aria-hidden="true"></canvas><div class="preview-empty" id="previewEmpty"><div class="camera-glyph">▣</div><strong>Camera preview is off</strong><span>Start preview to check camera and face orientation.</span></div></div>
         <div class="panel-actions"><button class="button primary" id="startCamera">Start camera and analysis</button><button class="button secondary" id="stopCamera" disabled>Stop camera</button></div>
-        <div class="orientation-box" aria-live="polite"><div><span class="eyebrow">CURRENT INDICATOR</span><strong id="orientationLabel">Insufficient evidence</strong><span class="pose-detail" id="poseDetail">Waiting for a visible face</span></div><div class="pose-angles"><span>Yaw <b id="yawValue">—</b></span><span>Pitch <b id="pitchValue">—</b></span></div></div>
-        <div class="thresholds"><label>Turn threshold <input id="yawThreshold" type="number" min="10" max="45" value="20">°</label><label>Hold duration <input id="holdThreshold" type="number" min="1" max="10" value="2"> sec</label><span>Values apply in this tab only.</span></div>
+        <div class="orientation-box" aria-live="polite"><div><span class="eyebrow">CURRENT INDICATOR</span><strong id="orientationLabel">Insufficient evidence</strong><span class="pose-detail" id="poseDetail">Waiting for visible faces</span><ul id="headList" class="head-list"></ul></div></div>
+        <div class="thresholds"><label>Outside-region hold <input id="holdThreshold" type="number" min="1" max="10" value="2"> sec</label><span>Each head region is anchored at first detection; tracking IDs reset when the camera stops.</span></div>
         <p class="error-message" id="cameraError" role="status"></p>
       </section>
-      <footer>Smart Classroom Monitoring System <span>·</span> Development build 0.2.0</footer>
+      <footer>Smart Classroom Monitoring System <span>·</span> Development build 0.3.0</footer>
     </main>
   </div>
 </body>
 </html>
+
+
+

@@ -1,5 +1,4 @@
 import base64
-import io
 import sys
 from pathlib import Path
 
@@ -28,6 +27,6 @@ assert encoded_ok
 payload = {"frame_base64": base64.b64encode(image_buffer.tobytes()).decode("ascii")}
 response = client.post("/api/vision/head-pose", json=payload)
 print("PASS no-face handling", response.status_code, response.json())
-assert response.status_code == 200 and response.json()["face_detected"] is False
+assert response.status_code == 200 and response.json() == {"faces": []}
 assert client.post("/api/vision/head-pose", json={"frame_base64": "not-base64"}).status_code == 400
-print("All dashboard and head-pose endpoint checks passed")
+print("All dashboard and multi-face endpoint checks passed")

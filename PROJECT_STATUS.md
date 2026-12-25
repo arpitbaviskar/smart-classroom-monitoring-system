@@ -2,30 +2,30 @@
 
 ## Environment
 
-- Windows PowerShell workspace with Python 3.10.11 virtual environment at `.venv`.
-- Installed pinned requirements; `pip check` is clean.
+Python 3.10.11 virtual environment is installed. `pip check` is clean.
 
 ## Runnable features
 
-- FastAPI serves a vanilla HTML/CSS/JavaScript dashboard.
-- Health endpoint: `/api/system/health`.
-- Browser camera preview and local-only snapshot submission to `/api/vision/head-pose`.
-- Camera-relative yaw, pitch, and roll estimated from MediaPipe face landmarks plus OpenCV solvePnP.
-- Dashboard shows forward orientation or a sustained head turn, with adjustable yaw and hold duration.
-- No frames or pose readings are persisted.
+- FastAPI serves the vanilla dashboard.
+- The browser can preview its webcam and send transient JPEG snapshots to `/api/vision/head-pose` on the same device.
+- MediaPipe Face Mesh returns multiple face landmark sets (configured maximum 8); OpenCV solvePnP estimates camera-relative yaw, pitch, and roll for each.
+- The overlay draws each detected face/head box plus a separate dashed initial region. Browser-session temporary IDs match nearby detections; IDs and regions reset when the camera stops.
+- If a face center stays outside its initial region for the adjustable hold duration, the UI displays a possible distraction cue.
+- No frames or pose observations are persisted.
 
-## Verification performed
+## Verification
 
-`validation/scripts/check_app.py` passed dashboard, CSS, JavaScript, health, no-face, and malformed-frame checks. Python compilation and `pip check` passed. A live positive-pose result from the user's webcam has not yet been verified against the new endpoint; browser use is needed after restarting the app.
+Dashboard, static assets, health, no-face response, malformed image input, Python compilation, and dependency integrity checks pass. Positive multi-face tracking and live region-exit behavior still need browser testing after restarting Uvicorn.
 
 ## Limitations
 
-- This is a single-face prototype. No person detection/tracking or multi-student support.
-- Head orientation is camera-relative. Classroom board direction requires calibration.
-- Forward orientation is not evidence of studying; a head turn is not evidence of distraction.
-- No gaze, eye-stillness, daydreaming, emotion, sleep, database, or engagement scoring feature.
+- Face tracking uses nearest-position matching, not a validated multi-object tracker. Temporary IDs can switch during crossings or long occlusions.
+- The face landmark bounding box approximates the visible face/head; it does not detect a full person.
+- Regions are anchored to the first observed position, not to a calibrated teaching board.
+- Leaving a region is not proof of distraction; remaining inside is not proof of studying.
+- No gaze, daydreaming, emotion, sleep, database, or engagement score.
 - No accuracy or commercial-readiness claim.
 
 ## Next check
 
-Restart Uvicorn on an available local port, open the dashboard, allow webcam access, and test facing forward, turning left/right, and returning forward. Record observed angle stability and false changes before tuning thresholds.
+Restart Uvicorn on port 8001, test one and multiple visible faces, and move each head beyond its dashed region. Check IDs and region status through return-to-region, crossing, and occlusion cases.
