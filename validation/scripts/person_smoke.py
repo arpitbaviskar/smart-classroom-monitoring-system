@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import time
 from pathlib import Path
 
@@ -34,7 +33,7 @@ def main() -> int:
         "elapsed_seconds": 0.0,
         "fps": 0.0,
         "status": "capture_failed",
-        "limitation": "HOG person detection is a smoke test, not classroom accuracy validation.",
+        "limitation": "HOG targets full-body pedestrians; Haar face counts indicate visible faces only and are not identity or engagement validation.",
     }
     if not capture.isOpened():
         capture.release()
@@ -45,6 +44,13 @@ def main() -> int:
 
     hog = cv2.HOGDescriptor()
     hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
+    face_cascade = cv2.CascadeClassifier(
+        str(Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml")
+    )
+    if face_cascade.empty():
+        raise RuntimeError("OpenCV frontal-face cascade could not be loaded.")
+    result["frames_with_face"] = 0
+    result["face_detections"] = 0
     start = time.perf_counter()
     try:
         for _ in range(args.max_frames):
@@ -54,10 +60,16 @@ def main() -> int:
             frame = cv2.resize(frame, (0, 0), fx=0.5, fy=0.5)
             boxes, _weights = hog.detectMultiScale(frame, winStride=(8, 8), padding=(8, 8), scale=1.05)
             count = len(boxes)
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            faces = face_cascade.detectMultiScale(
+                gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30)
+            )
             result["frames_processed"] = int(result["frames_processed"]) + 1
             result["detections"] = int(result["detections"]) + count
             result["frames_with_person"] = int(result["frames_with_person"]) + int(count > 0)
             result["max_people_in_frame"] = max(int(result["max_people_in_frame"]), count)
+            result["face_detections"] = int(result["face_detections"]) + len(faces)
+            result["frames_with_face"] = int(result["frames_with_face"]) + int(len(faces) > 0)
     finally:
         capture.release()
     elapsed = time.perf_counter() - start
