@@ -1,4 +1,4 @@
-"""Multi-face landmarks and camera-relative head-pose estimates."""
+"""Multi-face landmarks, head pose, and approximate horizontal iris position."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -9,23 +9,35 @@ import mediapipe as mp
 import numpy as np
 
 
+def gaze_direction_from_ratio(ratio: float | None) -> str:
+    """Bucket normalized iris position; this remains a rough gaze proxy."""
+    if ratio is None:
+        return "unknown"
+    if ratio < 0.38:
+        return "left"
+    if ratio > 0.62:
+        return "right"
+    return "center"
+
+
 @dataclass(frozen=True)
 class HeadPose:
     bbox: tuple[float, float, float, float]
     yaw_degrees: float | None = None
     pitch_degrees: float | None = None
     roll_degrees: float | None = None
+    gaze_horizontal: float | None = None
+    gaze_direction: str = "unknown"
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
 
 
 class HeadPoseEstimator:
-    """Estimate a face box and approximate head angles for each visible face.
+    """Estimate normalized face boxes, head angles, and coarse iris direction.
 
-    Boxes are normalized to the input image. Angles are camera-relative and
-    are not gaze estimates or measures of learning. Instances process frames
-    serially and retain no image history.
+    Camera-relative estimates are not gaze ground truth or measures of learning.
+    Frames are processed serially and not retained.
     """
 
     LANDMARK_IDS = (1, 152, 33, 263, 61, 291)
@@ -46,9 +58,26 @@ class HeadPoseEstimator:
         self._mesh = mp.solutions.face_mesh.FaceMesh(
             static_image_mode=True,
             max_num_faces=max_faces,
-            refine_landmarks=False,
+            refine_landmarks=True,
             min_detection_confidence=0.65,
         )
+
+    @staticmethod
+    def _horizontal_gaze(points: np.ndarray) -> float | None:
+        if len(points) < 478:
+            return None
+        eye_data = ((33, 133, 468, 473), (362, 263, 473, 478))
+        ratios = []
+        for corner_a, corner_b, iris_start, iris_end in eye_data:
+            x_a, x_b = points[corner_a, 0], points[corner_b, 0]
+            eye_width = abs(x_b - x_a)
+            if eye_width < 1e-5:
+                continue
+            iris_x = float(points[iris_start:iris_end, 0].mean())
+            ratios.append(float(np.clip((iris_x - min(x_a, x_b)) / eye_width, 0, 1)))
+        if not ratios:
+            return None
+        return round(float(np.mean(ratios)), 3)
 
     def estimate_all(self, frame: np.ndarray) -> list[HeadPose]:
         if frame is None or frame.ndim != 3 or frame.shape[2] != 3:
@@ -69,18 +98,14 @@ class HeadPoseEstimator:
             dtype=np.float64,
         )
         for face in result.multi_face_landmarks:
-            points = np.array(
-                [(point.x * width, point.y * height) for point in face.landmark],
-                dtype=np.float64,
-            )
+            points = np.array([(point.x * width, point.y * height) for point in face.landmark], dtype=np.float64)
             left = float(np.clip(points[:, 0].min() / width, 0, 1))
             top = float(np.clip(points[:, 1].min() / height, 0, 1))
             right = float(np.clip(points[:, 0].max() / width, 0, 1))
             bottom = float(np.clip(points[:, 1].max() / height, 0, 1))
-            image_points = points[list(self.LANDMARK_IDS)]
             success, rotation_vector, _translation = cv2.solvePnP(
                 self.MODEL_POINTS,
-                image_points,
+                points[list(self.LANDMARK_IDS)],
                 camera_matrix,
                 np.zeros((4, 1), dtype=np.float64),
                 flags=cv2.SOLVEPNP_ITERATIVE,
@@ -93,7 +118,10 @@ class HeadPoseEstimator:
                 )
                 angles = euler.flatten()
                 pitch, yaw, roll = (round(float(angles[0]), 1), round(float(angles[1]), 1), round(float(angles[2]), 1))
-            estimates.append(HeadPose((left, top, right - left, bottom - top), yaw, pitch, roll))
+            gaze = self._horizontal_gaze(points)
+            estimates.append(
+                HeadPose((left, top, right - left, bottom - top), yaw, pitch, roll, gaze, gaze_direction_from_ratio(gaze))
+            )
         return estimates
 
     def close(self) -> None:

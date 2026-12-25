@@ -23,7 +23,7 @@ _estimator_lock = Lock()
 
 app = FastAPI(
     title="Smart Classroom Monitoring System",
-    version="0.3.0",
+    version="0.4.0",
     description="Local webcam head-orientation cue; not a measure of learning.",
 )
 app.mount("/static", StaticFiles(directory=FRONTEND_ROOT), name="static")
@@ -57,6 +57,7 @@ def health() -> dict[str, object]:
             "local_webcam_preview": True,
             "camera_relative_head_pose": True,
             "multiple_face_landmarks": True,
+            "approximate_horizontal_eye_direction": True,
             "person_detection": False,
             "tracking": False,
             "engagement_analysis": False,
@@ -95,6 +96,7 @@ def head_pose(payload: FrameRequest) -> dict[str, object]:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"faces": [estimate.to_dict() for estimate in estimates]}
+
 
 
 

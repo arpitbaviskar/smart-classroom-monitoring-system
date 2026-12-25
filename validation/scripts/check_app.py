@@ -8,6 +8,13 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend.analysis.head_pose import gaze_direction_from_ratio
+
+assert gaze_direction_from_ratio(0.2) == "left"
+assert gaze_direction_from_ratio(0.5) == "center"
+assert gaze_direction_from_ratio(0.8) == "right"
+assert gaze_direction_from_ratio(None) == "unknown"
+print("PASS eye-direction buckets")
 
 client = TestClient(app)
 for path, expected_type in {
@@ -30,3 +37,4 @@ print("PASS no-face handling", response.status_code, response.json())
 assert response.status_code == 200 and response.json() == {"faces": []}
 assert client.post("/api/vision/head-pose", json={"frame_base64": "not-base64"}).status_code == 400
 print("All dashboard and multi-face endpoint checks passed")
+

@@ -16,6 +16,7 @@ const orientationLabel = document.querySelector("#orientationLabel");
 const poseDetail = document.querySelector("#poseDetail");
 const headList = document.querySelector("#headList");
 const holdThresholdInput = document.querySelector("#holdThreshold");
+const eyeSweepThresholdInput = document.querySelector("#eyeSweepThreshold");
 const canvas = document.createElement("canvas");
 let cameraStream = null;
 let analysisTimer = null;
@@ -82,7 +83,7 @@ function assignTracks(faces) {
     let id = match.get(faceIndex);
     if (id === undefined) {
       id = nextTrackId++;
-      tracks.set(id, { bbox: face.bbox, region: makeRegion(face.bbox), lastSeen: now, outsideSince: null });
+      tracks.set(id, { bbox: face.bbox, region: makeRegion(face.bbox), lastSeen: now, outsideSince: null, lastGazeSide: null, sweepStarted: null, lastSweepAt: null, sweepCount: 0 });
     }
     const track = tracks.get(id);
     track.bbox = face.bbox;
@@ -98,7 +99,37 @@ function assignTracks(faces) {
     }
     const holdMs = Math.min(10, Math.max(1, Number(holdThresholdInput.value) || 2)) * 1000;
     const heldOutside = outside && now - track.outsideSince >= holdMs;
-    return { ...face, id, region, outside, heldOutside, outsideFor: outside ? (now - track.outsideSince) / 1000 : 0 };
+    const gazeSide = face.gaze_direction === "left" || face.gaze_direction === "right" ? face.gaze_direction : null;
+    if (gazeSide && track.lastGazeSide && gazeSide !== track.lastGazeSide) {
+      if (track.lastSweepAt === null || now - track.lastSweepAt > 1600) {
+        track.sweepStarted = now;
+        track.sweepCount = 0;
+      }
+      if (track.sweepStarted === null) track.sweepStarted = now;
+      track.sweepCount += 1;
+      track.lastSweepAt = now;
+    }
+    if (gazeSide) track.lastGazeSide = gazeSide;
+    if (track.lastSweepAt !== null && now - track.lastSweepAt > 1600) {
+      track.sweepStarted = null;
+      track.lastSweepAt = null;
+      track.sweepCount = 0;
+    }
+    const sweepSeconds = track.sweepStarted === null ? 0 : (now - track.sweepStarted) / 1000;
+    const eyeSweepThreshold = Math.min(20, Math.max(2, Number(eyeSweepThresholdInput.value) || 5));
+    const repeatedEyeSweep = track.sweepCount >= 3
+      && sweepSeconds >= eyeSweepThreshold
+      && now - track.lastSweepAt <= 1600;
+    return {
+      ...face,
+      id,
+      region,
+      outside,
+      heldOutside,
+      outsideFor: outside ? (now - track.outsideSince) / 1000 : 0,
+      repeatedEyeSweep,
+      sweepSeconds,
+    };
   });
 }
 
@@ -115,14 +146,16 @@ function drawFaces(faces, width, height) {
     const zoneY = zy * height;
     const zoneWidth = zw * width;
     const zoneHeight = zh * height;
-    const color = face.heldOutside ? "#f06b5f" : face.outside ? "#f2b84b" : "#47d7a0";
+    const color = face.heldOutside || face.repeatedEyeSweep ? "#f06b5f" : face.outside ? "#f2b84b" : "#47d7a0";
     overlayContext.setLineDash([8, 5]);
     overlayContext.strokeStyle = "#79a7ff";
     overlayContext.strokeRect(zoneX, zoneY, zoneWidth, zoneHeight);
     overlayContext.setLineDash([]);
     overlayContext.strokeStyle = color;
     overlayContext.strokeRect(x, y, boxWidth, boxHeight);
-    const text = face.heldOutside ? `Head ${face.id}: outside` : `Head ${face.id}`;
+    const text = face.repeatedEyeSweep
+      ? `Head ${face.id}: eye sweeps`
+      : face.heldOutside ? `Head ${face.id}: outside` : `Head ${face.id}`;
     overlayContext.fillStyle = color;
     overlayContext.fillText(text, x, Math.max(14, y - 5));
   }
@@ -133,10 +166,12 @@ function updateFaceList(faces) {
   for (const face of faces) {
     const item = document.createElement("li");
     let state = "within region";
-    if (face.heldOutside) state = `possible distraction cue · outside ${face.outsideFor.toFixed(1)} sec`;
+    if (face.repeatedEyeSweep) state = `possible distraction cue · repeated left/right eye sweeps ${face.sweepSeconds.toFixed(1)} sec`;
+    else if (face.heldOutside) state = `possible distraction cue · outside ${face.outsideFor.toFixed(1)} sec`;
     else if (face.outside) state = `outside region · checking ${face.outsideFor.toFixed(1)} sec`;
     const yaw = face.yaw_degrees === null ? "pose unavailable" : `yaw ${face.yaw_degrees.toFixed(1)}°`;
-    item.textContent = `Head ${face.id} · ${state} · ${yaw}`;
+    const gaze = face.gaze_direction === "unknown" ? "eye direction unavailable" : `eyes ${face.gaze_direction}`;
+    item.textContent = `Head ${face.id} · ${state} · ${gaze} · ${yaw}`;
     headList.append(item);
   }
 }
@@ -163,8 +198,11 @@ async function analyzeFrame() {
     visionStatus.textContent = faces.length ? `${faces.length} head${faces.length === 1 ? "" : "s"} detected` : "No visible heads";
     orientationLabel.textContent = faces.length ? `${faces.length} head${faces.length === 1 ? "" : "s"} in view` : "Insufficient evidence";
     const outsideCount = faces.filter((face) => face.heldOutside).length;
+    const eyeSweepCount = faces.filter((face) => face.repeatedEyeSweep).length;
     const pendingCount = faces.filter((face) => face.outside && !face.heldOutside).length;
-    poseDetail.textContent = outsideCount
+    poseDetail.textContent = eyeSweepCount
+      ? `${eyeSweepCount} head${eyeSweepCount === 1 ? " has" : "s have"} repeated left/right eye sweeps beyond the selected threshold. Possible cue only.`
+      : outsideCount
       ? `${outsideCount} head${outsideCount === 1 ? " is" : "s are"} outside the initial region. This is only a possible distraction cue.`
       : pendingCount
         ? `${pendingCount} head${pendingCount === 1 ? " is" : "s are"} outside region; waiting for the configured duration.`
@@ -226,4 +264,6 @@ startButton.addEventListener("click", startCamera);
 stopButton.addEventListener("click", stopCamera);
 window.addEventListener("pagehide", stopCamera);
 checkBackend();
+
+
 

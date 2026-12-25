@@ -1,31 +1,18 @@
 # Project status
 
-## Environment
-
-Python 3.10.11 virtual environment is installed. `pip check` is clean.
-
 ## Runnable features
 
-- FastAPI serves the vanilla dashboard.
-- The browser can preview its webcam and send transient JPEG snapshots to `/api/vision/head-pose` on the same device.
-- MediaPipe Face Mesh returns multiple face landmark sets (configured maximum 8); OpenCV solvePnP estimates camera-relative yaw, pitch, and roll for each.
-- The overlay draws each detected face/head box plus a separate dashed initial region. Browser-session temporary IDs match nearby detections; IDs and regions reset when the camera stops.
-- If a face center stays outside its initial region for the adjustable hold duration, the UI displays a possible distraction cue.
-- No frames or pose observations are persisted.
+- FastAPI serves the vanilla dashboard and transient local webcam analysis.
+- MediaPipe Face Mesh supports up to eight faces per frame; OpenCV solvePnP estimates camera-relative head angles.
+- Refined iris landmarks produce approximate left/center/right eye-direction buckets for each face.
+- The dashboard displays separate face/head and initial-region rectangles and temporary browser-session IDs.
+- Sustained head-region exit (default 2 sec) and repeated eye-direction reversals (default 5 sec, adjustable) display possible distraction cues.
+- Camera snapshots are handled in memory and not stored.
 
-## Verification
+## Checks
 
-Dashboard, static assets, health, no-face response, malformed image input, Python compilation, and dependency integrity checks pass. Positive multi-face tracking and live region-exit behavior still need browser testing after restarting Uvicorn.
+Dashboard/assets/health routes, no-face handling, malformed input, eye-direction bucket boundaries, Python compilation, and `pip check` pass. Live webcam iris-direction and multi-face tracking results have not been validated in this runtime.
 
 ## Limitations
 
-- Face tracking uses nearest-position matching, not a validated multi-object tracker. Temporary IDs can switch during crossings or long occlusions.
-- The face landmark bounding box approximates the visible face/head; it does not detect a full person.
-- Regions are anchored to the first observed position, not to a calibrated teaching board.
-- Leaving a region is not proof of distraction; remaining inside is not proof of studying.
-- No gaze, daydreaming, emotion, sleep, database, or engagement score.
-- No accuracy or commercial-readiness claim.
-
-## Next check
-
-Restart Uvicorn on port 8001, test one and multiple visible faces, and move each head beyond its dashed region. Check IDs and region status through return-to-region, crossing, and occlusion cases.
+Eye direction is approximated from iris position and can be wrong under head turns, occlusion, glasses, blur, low light, or small faces. The eye-sweep heuristic requires repeated left/right bucket reversals; it does not measure cognition or establish distraction. Face IDs use nearest-position matching and may swap. Head regions are camera-view zones, not calibrated teaching targets.

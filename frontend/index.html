@@ -18,7 +18,7 @@
     </aside>
     <main class="main" id="overview">
       <header class="topbar"><div><p class="eyebrow">DEVELOPMENT WORKSPACE</p><h1>Classroom overview</h1><p class="subheading">Backend health and camera-relative head orientation</p></div><div class="api-pill" id="apiPill"><span class="status-dot"></span><span>Checking backend</span></div></header>
-      <section class="notice"><span class="notice-icon">i</span><p><strong>Orientation is only a visible behavior cue.</strong> Boxes show detected faces and their initial head regions. Leaving a region is a possible distraction cue, not proof of distraction. Regions are temporary and tracked only in this browser tab.</p></section>
+      <section class="notice"><span class="notice-icon">i</span><p><strong>Orientation is only a visible behavior cue.</strong> Boxes show detected faces and their initial head regions. Leaving a region or repeated left/right eye sweeps can raise a possible distraction cue; neither proves distraction. Regions and IDs are temporary in this browser tab.</p></section>
       <section class="cards" aria-label="System status">
         <article class="card"><div class="card-head"><span>API service</span><span class="card-icon blue">⌘</span></div><div class="card-value" id="apiStatus">Connecting</div><div class="card-foot" id="apiDetail">Waiting for backend response</div></article>
         <article class="card"><div class="card-head"><span>Vision signal</span><span class="card-icon purple">◎</span></div><div class="card-value" id="visionStatus">Waiting for camera</div><div class="card-foot">MediaPipe face landmarks · multiple faces per frame</div></article>
@@ -29,14 +29,16 @@
         <div class="preview-wrap"><video id="cameraVideo" autoplay muted playsinline aria-label="Local webcam preview"></video><canvas id="headOverlay" aria-hidden="true"></canvas><div class="preview-empty" id="previewEmpty"><div class="camera-glyph">▣</div><strong>Camera preview is off</strong><span>Start preview to check camera and face orientation.</span></div></div>
         <div class="panel-actions"><button class="button primary" id="startCamera">Start camera and analysis</button><button class="button secondary" id="stopCamera" disabled>Stop camera</button></div>
         <div class="orientation-box" aria-live="polite"><div><span class="eyebrow">CURRENT INDICATOR</span><strong id="orientationLabel">Insufficient evidence</strong><span class="pose-detail" id="poseDetail">Waiting for visible faces</span><ul id="headList" class="head-list"></ul></div></div>
-        <div class="thresholds"><label>Outside-region hold <input id="holdThreshold" type="number" min="1" max="10" value="2"> sec</label><span>Each head region is anchored at first detection; tracking IDs reset when the camera stops.</span></div>
+        <div class="thresholds"><label>Outside-region hold <input id="holdThreshold" type="number" min="1" max="10" value="2"> sec</label><label>Eye sweep threshold <input id="eyeSweepThreshold" type="number" min="2" max="20" value="5"> sec</label><span>Repeated left/right eye direction must continue for this long.</span></div>
         <p class="error-message" id="cameraError" role="status"></p>
       </section>
-      <footer>Smart Classroom Monitoring System <span>·</span> Development build 0.3.0</footer>
+      <footer>Smart Classroom Monitoring System <span>·</span> Development build 0.4.0</footer>
     </main>
   </div>
 </body>
 </html>
+
+
 
 
 

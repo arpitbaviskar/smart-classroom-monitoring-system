@@ -1,6 +1,6 @@
 # Smart Classroom Engagement Monitoring System
 
-Early development build. The FastAPI dashboard estimates camera-relative head pose for up to eight visible faces per frame using MediaPipe Face Mesh and OpenCV solvePnP.
+Early development build. The dashboard estimates camera-relative pose for up to eight visible faces using MediaPipe Face Mesh and OpenCV solvePnP. Refined iris landmarks provide a rough left/center/right eye-direction bucket.
 
 ## Run
 
@@ -8,9 +8,9 @@ Early development build. The FastAPI dashboard estimates camera-relative head po
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8001
 ```
 
-Open http://127.0.0.1:8001/ and click **Start camera and analysis**. The browser sends small JPEG snapshots to the FastAPI service on the same device. Frames and pose readings are processed in memory and not saved.
+Open http://127.0.0.1:8001/ and click **Start camera and analysis**. The browser sends small JPEG snapshots to the local FastAPI service. Frames and estimates are processed in memory and not saved.
 
-For each detected head, the dashboard draws a face/head bounding box and a separate dashed region anchored at that head's first detection. Temporary IDs are matched by nearest face position and reset when the camera stops. Leaving the initial region beyond the adjustable hold duration is labeled as a **possible distraction cue**. It is not proof of distraction; classroom direction and expected movement require calibration. The prototype is not validated for classroom use.
+The overlay draws a face/head box and separate initial region for each detected face. Leaving a region for the configured duration or repeated left-right eye-direction reversals for the configured **Eye sweep threshold** (default 5 seconds) raises a possible distraction cue. Eye direction is an approximate iris-position signal, not gaze ground truth. No automated result proves distraction or studying. Multi-face ID matching is a lightweight browser-session nearest-position heuristic, not a validated tracker.
 
 ## Checks
 
@@ -19,4 +19,4 @@ For each detected head, the dashboard draws a face/head bounding box and a separ
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-No person detector, robust multi-object tracker, roster matching, gaze estimation, database, or engagement classification is implemented.
+No person detector, robust tracker, gaze calibration, database, or validated engagement classification is implemented.
